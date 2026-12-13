@@ -242,15 +242,17 @@ scripts\validate_full.cmd --snapshot C:\input\new.ybb --previous C:\input\old.yb
 | 項目 | 状態 |
 |---|---|
 | 本番 | 2026-12-13 に本番機で認定した Checked（版 `2026.12.12-checked2`）が、本番機で稼働しています。24,812,661 局面、必須の検査 147 件すべて合格（[記録](docs/reports/windows-20261213.md)） |
-| このリポジトリのソース | 本番の版の後で、異常時の動作の修正と公開のための整理をしたものです（版 `2026.12.13-checked3`）。2026-12-13 に、コミット `eac2268` を開発機で新しく clone してビルドし、全量検証で認定しました。24,812,661 局面、必須の検査 148 件すべて合格（[記録](docs/reports/windows-20261213-checked3.md)）。認定の後に petad 本体（`src/`）の変更はありません。変えたのは、資料、BookMinerCpp 用の補助スクリプト、試験スクリプトの作業フォルダーの扱いです。この版は、本番機にはまだ入れていません |
+| このリポジトリのソース | 版 `2026.12.14-incremental1`。試験用の方式 [incremental](docs/incremental-solve.md)（keinoda さんの [PR #1](https://github.com/shuhei-kc/petad/pull/1)）を加えました。既定の Checked と、ほかの方式の動作は変えていません。**この版は全量検証での認定をしていません。** 本番に入れる前には、改めて全量検証で認定します |
+| 直前の認定 | 1つ前の版 `2026.12.13-checked3` は、2026-12-13 に、コミット `eac2268` を開発機で新しく clone してビルドし、全量検証で認定しました。24,812,661 局面、必須の検査 148 件すべて合格（[記録](docs/reports/windows-20261213-checked3.md)）。本番機にはまだ入れていません |
 | Fast 単独での運用 | 未移行。Checked の照合記録が[基準](docs/checked-solver.md)（§11）を満たすまで移行しません。自動では切り替わりません |
-| Linux での試験 | 小規模 E2E、結合試験、検証スクリプトの試験を、このリポジトリのソースで実行して通ることを確かめています。その後、結合試験と検証スクリプトの試験の作業フォルダーの扱いを変えました（変えた部分だけを Windows で確かめ、Linux で全体を通し直してはいません） |
+| Linux での試験 | 版 `2026.12.14-incremental1` で、小規模 E2E（その場の oracle と比較、2,268 項目）、incremental の突き合わせ（`solver_diff`、30,002 組）、結合試験（`--baseline` に1つ前の版を指定して、全群）が通ることを確かめています |
 
 **Windows で未確認のもの**（公開版のソースでは、まだ Windows で実行していません）:
 
 - `build_dev.sh` の、`obj-material128` が無いときの案内
 - `scripts/validate_full.py` の、`--backup`・`--oracle`・`--production` の既定の場所（開発機では引数で指定しました）と、不合格・省略のときの終了コード（1 と 3）
 - `test/build_msvc.cmd`（vswhere による Visual Studio の検出）と、それを使う `test/eval_candidates.sh`・`test/stress_candidate.sh`
+- 方式 incremental と、小規模 E2E に加わったその項目（Windows では、まだ一度も実行していません）
 
 ## 資料
 
@@ -302,5 +304,7 @@ GNU General Public License version 3 以降（[LICENSE](LICENSE)。SPDX: `GPL-3.
 「以降」は、このリポジトリで書いたコードについての選択です。やねうら王から移植した部分（`src/petad.cpp` と `src/solve_pipeline.h` の一部）は、やねうら王のライセンス（GPL v3）に従います。やねうら王とリンクしてビルドした実行ファイルは、全体として GPL v3 で配布します。
 
 petad は[やねうら王](https://github.com/yaneurao/YaneuraOu)（GPL v3）のソースを取り込んでビルドし、そのオブジェクトとリンクします。`solver/upstream/peta_shock_solver.h` は、やねうら王のファイルをそのまま写したものです。`src/petad.cpp` と `src/solve_pipeline.h` の読み込み・変換・解く手順・書き出しは、やねうら王の `makebook2025.cpp` の処理を、意味を変えずに移植したものです。`src/fingerprint.h` のハッシュは xxHash（BSD 2-Clause）のアルゴリズムです。著作権表示とライセンスの詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
+
+`src/incremental_solver.h` と、方式 incremental に関わる `src/petad.cpp` の変更・試験・資料は、keinoda さんの [PR #1](https://github.com/shuhei-kc/petad/pull/1) によるものです（Copyright (C) 2026 keinoda）。
 
 `src/petad_fast_solver.h` は、生成 AI が書いた候補を突き合わせ試験で選び、そのまま組み込んだものです。経緯は [docs/fast-solver.md](docs/fast-solver.md) と [PROVENANCE.md](PROVENANCE.md) に記録しています。

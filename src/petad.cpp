@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 478 (shuhei-kc)
+// Copyright (C) 2026 keinoda（solver incremental に関わる変更。PR #1）
 //
 // このファイルは、やねうら王 (https://github.com/yaneurao/YaneuraOu、GPL v3) の source/book/makebook2025.cpp
 // (commit 0f421391ae311df9df57dcfcb2b4a78a1972bdf8) の PetaShock の処理を移植・改変したものを含む。

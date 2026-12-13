@@ -8,7 +8,7 @@
 #include <string>
 
 // petad 本体の版。応答の形や checked 方式の動作を変えたら上げる。
-#define PETAD_VERSION "2026.12.13-checked3"
+#define PETAD_VERSION "2026.12.14-incremental1"
 
 #ifndef PETAD_GIT_COMMIT
 #define PETAD_GIT_COMMIT "unknown"

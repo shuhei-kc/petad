@@ -74,9 +74,10 @@
 | ソース | `*` の無い形（Linux の `sha256sum`） | `*` の付く形（Linux では `sha256sum -b`） |
 |---|---|---|
 | 版 2026.12.12-checked2（開発用リポジトリの ec88397。このリポジトリの 259f814、ca48efa も同じ） | `6e380ef6a23f9dd592d4a41b9a9571100e2ee228225b25cf5a22b0c68c95919f` | `c491ac73076219600e742bd15e28d940419bfcfb718c096c160ad194442e73ed` |
-| 版 2026.12.13-checked3（eac2268 以降） | `c6b556505b05bb4ea1395adae0adcadbcd9d33d8085a4b2ed06033fe2229c5af` | `75f541b48e2ab9828e549f7f108f3ce5cf51783676a375e5cc0570515d1fda32` |
+| 版 2026.12.13-checked3（eac2268 から b9d4e46 まで） | `c6b556505b05bb4ea1395adae0adcadbcd9d33d8085a4b2ed06033fe2229c5af` | `75f541b48e2ab9828e549f7f108f3ce5cf51783676a375e5cc0570515d1fda32` |
+| 版 2026.12.14-incremental1（PR #1 のマージの後） | `e802c1e0ee348dd23a7541e4e11841738c241d144c9e955e3277fd91661b8e56` | `991486c9aa542be4ef6beaf865549928b0911ac763c8494db5d61e63027dec93` |
 
-認定の記録にある値は、checked2（本番機でビルド）が `*` の無い形、checked3（開発機でビルド）が `*` の付く形である。
+認定の記録にある値は、checked2（本番機でビルド）が `*` の無い形、checked3（開発機でビルド）が `*` の付く形である。incremental1 は認定していない。
 どちらも Windows（MSYS2）でビルドしたものだが、形が違う。4つの値は、Linux で計算して確かめた。
 `petad --version` の `source_sha256` を記録と比べるときは、形の違いで値が変わることに注意する。違う値でも、上の表のもう一方の値と
 同じなら、ソースは同じである。
@@ -86,8 +87,9 @@
 - 上の表の7コミットでは、`src/` と `solver/upstream/` は開発用リポジトリと同じバイトのままで、指紋も同じ値になる。
 - 公開前の点検と修正（下）で `src/` と `solver/upstream/` を変えたので、現在のソースの指紋はこの値と違う（版は 2026.12.13-checked3）。
   現在の値は `petad --version` の `source_sha256` で分かる。
-- 現在のソースは、2026-12-13 に開発機で、コミット eac2268 からビルドした実行ファイルを全量検証で認定した（docs/reports/windows-20261213-checked3.md）。
+- 版 2026.12.13-checked3 のソースは、2026-12-13 に開発機で、コミット eac2268 からビルドした実行ファイルを全量検証で認定した（docs/reports/windows-20261213-checked3.md）。
   認定はその実行ファイルだけが対象なので、ビルドし直したものを本番に入れる前には、改めて全量検証で認定する（README の「全量検証と認定」）。
+- PR #1 のマージ（下の「公開後の変更」）で `src/` が変わったので、現在のソース（版 2026.12.14-incremental1）は認定していない。
 
 高速版 solver の識別子（`PETAD_FAST_SOLVER_ID`）の材料である `src/petad_fast_solver.h`・`src/solve_pipeline.h`・`src/output_compare.h` は、
 公開前の点検でも1バイトも変えていない。この3ファイルとコンパイラの版・フラグが同じなら識別子は変わらず、本番で積んでいる Fast の照合の実績
@@ -157,6 +159,26 @@ Windows では、2026-12-13 に開発機で、変更後のソースとスクリ�
 （docs/reports/windows-20261213-checked3.md。まだ確かめていないものは README の「状態」）。
 この後、scripts/bookminer_petad.py（BookMinerCpp 用の補助スクリプト）を加え、run_tests.py と test_validate.py を、
 自分で作ったものでないフォルダーを消さないように直した。`src/` と `solver/upstream/` は変えていない。
+
+## 公開後の変更
+
+### PR #1: 試験用の方式 incremental（keinoda さん）
+
+[PR #1](https://github.com/shuhei-kc/petad/pull/1)（コミット 658247b、作者 keinoda）をマージコミットで取り込んだ。
+`solver incremental` を指定したときだけ働く試験用の方式で、apply の後、変更にも循環にも到達しない局面は前回の解を使い、残りを Fast で解く。
+既定の Checked と、ほかの方式の動作は変えていない。Fast の識別子の材料（`src/petad_fast_solver.h`・`src/solve_pipeline.h`・`src/output_compare.h`）は変えていないので、
+識別子は変わらない（Linux の clang 18.1.3 で、マージの前後とも `e2666b107eff0b12`）。
+
+| ファイル | 出どころ |
+|---|---|
+| src/incremental_solver.h、docs/incremental-solve.md | 新しく追加。PR の説明によれば、keinoda さんが BookMiner 用に作った差分ペタショックのオリジナル版をもとに、生成 AI（6.3Astra）が書いた |
+| src/petad.cpp、test/e2e/run.py、test/solver_diff/solver_diff.cpp、README.md、.gitattributes | 方式 incremental の追加に合わせた変更（同じ PR） |
+
+マージの直後に、版を 2026.12.14-incremental1 に上げ、src/incremental_solver.h に SPDX（GPL-3.0-or-later）と著作権表示（keinoda）を入れ、
+src/petad.cpp の著作権表示に keinoda さんを加え、README・この文書・docs/checked-solver.md・docs/fast-solver.md を直した。
+
+マージの前に Linux で、小規模 E2E（その場の oracle と比較、2,268 項目）、`solver_diff 30000 42 80 incremental`（30,002 組すべて一致）、
+結合試験（`--baseline` に版 2026.12.13-checked3 の petad を指定して全群合格）を確かめた。Windows では実行していない。
 
 ## ライセンス
 

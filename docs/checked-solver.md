@@ -413,6 +413,8 @@ label ごと・Fast の識別子ごとに、次をすべて満たすと `eligibl
 - 2026-12-13 の認定の後で、異常時の扱いを直した（版 2026.12.13-checked3。数値の設定の検査、手数が収まらない YBB の拒否、記録の累積の引き継ぎなど）。
   この版は、2026-12-13 に開発機で全量検証を通し、認定した（`docs/reports/windows-20261213-checked3.md`）。本番機にはまだ入れていない。Fast の識別子の材料（`src/petad_fast_solver.h`・
   `src/solve_pipeline.h`・`src/output_compare.h`）は変えていない。
+- その後、試験用の方式 incremental を加えた（版 2026.12.14-incremental1。PROVENANCE.md の「公開後の変更」）。Checked の動作は変えていないが、
+  `src/` が変わったので、この版は認定していない。本番に入れる前には、改めて全量検証で認定する。
 - Ref の異常（終わらない・落ちる）からは守らない。Ref の solve だけで GUI の待機制限（1,800 秒）を超える場合も、petad の側では防げない。
 - 子にメモリ上限を掛けられたことを確かめられない環境では、高速版は一度も動かない（毎世代 `setup_failed`、続けば休止）。
   wine がこれに当たる（Job の設定を読み戻すと 0 が返る）。実際の Windows で読み戻しが期待どおりに働くことは、2026-12-13 の認定で確かめた（通常の solve のすべてで `worker.contained`・`worker.memory_limited` が true）。

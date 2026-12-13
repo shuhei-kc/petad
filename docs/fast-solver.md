@@ -71,6 +71,9 @@ petad 全体（`src/petad.cpp` を clang++ で mingw 向けにビルドし、win
 その後の変更（版 2026.12.13-checked3）では、`src/petad_fast_solver.h` と、Fast の識別子の材料である `src/solve_pipeline.h`・`src/output_compare.h` は変えていない。
 この版も、同じ日に開発機で全量検証を通し、認定した。[実測と適用範囲](reports/windows-20261213-checked3.md)。
 
+版 2026.12.14-incremental1 では、Fast を部分グラフに使う試験用の方式 incremental を加えた（[docs/incremental-solve.md](incremental-solve.md)）。この3ファイルは変えていない。
+incremental は、一部の手を前回の値の leaf に置き換えたグラフを Fast に渡す。incremental の結果が全量の Ref と一致することは突き合わせ試験（`solver_diff ... incremental`）で確かめているが、証明はしていない。
+
 ## 引き続き未確認の経路
 
 - 「Conflicting positive guarantees」「Cannot interrupt own checks」の経路。生成器では reference でも一度も起きない。

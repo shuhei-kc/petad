@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 keinoda
+//
 // 直前の解を使い、変更にも循環にも到達しない部分を再計算から外す。
 // 部分グラフを作る条件と同点手の扱いは docs/incremental-solve.md を参照。
 #pragma once
