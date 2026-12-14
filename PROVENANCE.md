@@ -180,6 +180,22 @@ src/petad.cpp の著作権表示に keinoda さんを加え、README・この文
 マージの前に Linux で、小規模 E2E（その場の oracle と比較、2,268 項目）、`solver_diff 30000 42 80 incremental`（30,002 組すべて一致）、
 結合試験（`--baseline` に版 2026.12.13-checked3 の petad を指定して全群合格）を確かめた。Windows では実行していない。
 
+### 同値性の証明と検査
+
+2026-12-14 に、Fast と Ref が同じ結果を返すことの証明（docs/proofs/fast-ref-equivalence.md）と、それに付けた検査（test/proof_checks/）を加えた。
+`src/` と `solver/upstream/` は変えていないので、ソースの指紋も Fast の識別子も変わらない。
+
+| ファイル | 出どころ |
+|---|---|
+| docs/proofs/fast-ref-equivalence.md | 開発用リポジトリで、生成 AI（Claude）との作業で書いたもの（開発用リポジトリの 0979732）。このリポジトリに入れるときに、方式の呼び名（Checked）と版の指し方をこのリポジトリに合わせた。証明の中身と検査の結果は変えていない |
+| test/proof_checks/ | 同じ作業で書いた検査。開発用リポジトリの 0979732 と同じ内容 |
+| README.md、docs/fast-solver.md、docs/checked-solver.md、.gitattributes | 証明と検査への案内を足した |
+
+証明は人が読んで確かめる形のもので、機械検証ではない。生成 AI による独立した読み直しを 5 回受けた。誤りの指摘は無く、軽微な指摘は反映してある。人による査読の記録は無い。
+証明の対象は、`solver/upstream/peta_shock_solver.h`・`src/solve_pipeline.h`・`src/petad_fast_solver.h` の、証明の §1.1 にある SHA-256 の版である。この 3 ファイルは、本番で動いている版（2026.12.12-checked2）からこのリポジトリの現在の版まで、改行を除いて変わっていない。
+
+検査の記録（証明の §7）は、Linux で g++ 13.3.0 と clang++ 18.1.3 を使って実行したものである。このリポジトリに入れた後、同じ内容で短い版（`test/proof_checks/run.sh`）が通ることを Linux で確かめた。
+
 ## ライセンス
 
 Copyright (C) 2026 478 (shuhei-kc)

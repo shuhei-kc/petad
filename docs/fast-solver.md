@@ -79,6 +79,11 @@ incremental は、一部の手を前回の値の leaf に置き換えたグラ�
 - 「Conflicting positive guarantees」「Cannot interrupt own checks」の経路。生成器では reference でも一度も起きない。
 - 実際の局面のグラフで、signed depth の戻し経路、depth が 9999 に届く長い一本道、双方が王手を続ける循環を通ること。e2e の定跡には無い（前の2つは `solver_diff` の合成グラフにはある）。
 
+2026-12-14 追記: 高速版と reference が、前提を満たすどんなグラフでも同じ結果（成否・エラー文・出力4配列）を返すことを証明した（[同値性の証明](proofs/fast-ref-equivalence.md)）。
+上の1つ目の経路には、どちらの solver も到達しないことが分かった（同文書の命題 S1・S2）。2つ目の形でも結果は一致する（定理 1）。
+実際の局面のグラフでこれらの形を通した実績が無いことは変わらないが、通っても一致することは証明で言える。証明に付けた検査は `test/proof_checks/`。
+証明の対象は、グラフ全体を解く高速版である。方式 incremental が前回の解を再利用してよい範囲は、証明の対象ではない。
+
 ## 本番への入れ方
 
 petad は起動時の solve 方式をビルド時に決める（`DEFAULT_SOLVER=Ref|Fast|Checked build_dev.sh OUT.exe`）。GUI は方式を指定しない。
@@ -87,3 +92,4 @@ petad は起動時の solve 方式をビルド時に決める（`DEFAULT_SOLVER=
 2. `DEFAULT_SOLVER=Checked` で本番に入れる。2026-12-13 に認定した Checked が、本番機で稼働している。書き出しは ref の結果のままで、fast の一致は応答の `fast_check` と、世代ごとの記録（`petad_checked_log`）に残る。食い違っても失敗にはしない。
    2026-12-12 から、fast は別プロセスで走る（fast に何が起きても ref の結果と常駐に波及しない）。仕組み・設定・入れ方・戻し方は `docs/checked-solver.md`。
 3. 定跡ごと（label ごと。例: book1・book2・book3）の各世代の記録が `docs/checked-solver.md` §11 の基準を満たしたら、`DEFAULT_SOLVER=Fast` への切り替えを検討する。自動では切り替わらない（判定は `scripts/fast_migration_report.py`、切り替えは人が別の exe を検証して配備する）。
+   同値性の証明ができた後、この基準のどれが要り、どれを下げてよいかは [同値性の証明](proofs/fast-ref-equivalence.md) の §9 に書いた。

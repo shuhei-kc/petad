@@ -34,3 +34,6 @@
 /test/**/*.py text eol=lf
 /test/e2e/fixtures/*.txt text eol=lf
 /test/e2e/expected.json text eol=lf
+# 同値性の証明と、その検査の説明。
+/docs/proofs/*.md text eol=lf
+/test/proof_checks/*.md text eol=lf
