@@ -96,4 +96,5 @@ petad は起動時の solve 方式をビルド時に決める（`DEFAULT_SOLVER=
    `solver checked` で解いて照合し、異常があれば Checked に固定する。
    切り替えの時点で、`docs/checked-solver.md` §11.2 の従来の基準（定跡ごとに 300 世代・14 日）には届いていなかった。[同値性の証明](proofs/fast-ref-equivalence.md)（§9）と、
    それまでの照合の実績（3 つの定跡を合わせて 125 世代の連続一致）を根拠にした。運用の中身・根拠・戻し方は `docs/checked-solver.md` §11.1。
+   切り替えの時点の記録と、その後の所要時間の実測（採掘と並行した状態で、約 2,482 万局面の solve が 20〜28 秒）は `docs/reports/windows-fast-20261214.md`。
    この判断は、グラフ全体を解く高速版についてのものである。方式 incremental には当てはまらない。

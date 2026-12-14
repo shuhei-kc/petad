@@ -3,7 +3,8 @@
 Checked で解くときの動作、設定、記録、検証、本番への入れ方をまとめる。Checked は、起動時の方式としてビルド時に選ぶ（`DEFAULT_SOLVER=Checked`）ほか、`solver checked` 命令でも選べる。
 同じ実行ファイルのまま Fast と Checked を使い分ける運用は §11。
 経緯と試験結果は `docs/reports/checked-hardening-20261212.md` と `docs/reports/checked-review-fixes-20261212.md`、
-Windows 実機での認定の記録は `docs/reports/windows-20261213.md`（本番機、checked2）と `docs/reports/windows-20261213-checked3.md`（開発機、checked3）。
+Windows 実機での認定の記録は `docs/reports/windows-20261213.md`（本番機、checked2）と `docs/reports/windows-20261213-checked3.md`（開発機、checked3）、
+本番機が Fast での運用に切り替えた時点の記録と、その後の所要時間の実測は `docs/reports/windows-fast-20261214.md`。
 
 方式の名前は Ref / Checked / Fast と書く。応答の JSON では小文字（`"solver":"checked"`）、ビルドの指定では `DEFAULT_SOLVER=Checked` になる。
 
@@ -374,6 +375,8 @@ Fast で解かせる方法は 2 つある。
 
 本番機では、ふだんの solve を Fast で行っている。exe は §8 で認定した Checked のもの（版 2026.12.12-checked2）のままで、別のビルドは使っていない。
 起動時の方式は Checked のままで、GUI が solve の前に `solver fast` か `solver checked` を送る。GUI はこのリポジトリに含まれない。下の表は、本番機の GUI の動作の記録である。
+切り替えの時点の記録（対象の確認、Windows での検査、照合の実績、復旧の試験）と、その後に本番機で取れた所要時間の実測は、`docs/reports/windows-fast-20261214.md` にある。
+採掘と並行した状態で、約 2,482 万局面の Fast の solve は 20〜28 秒（3 世代）、apply・solve・write の合計は 87.60 秒と 150.72 秒（2 世代）だった。
 
 | 状況 | GUI の動作 |
 |---|---|

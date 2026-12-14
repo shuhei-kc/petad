@@ -4,10 +4,12 @@ petad は、将棋の定跡（やねうら王の YBB 形式）をメモリに保
 
 やねうら王の `makebook peta_shock` は、実行のたびに定跡全体を読み込んでグラフを作り直します。petad は常駐してグラフを持ち続け、新しい snapshot との差分だけを反映します。正しさの基準は、**同じ入力に対するやねうら王の `makebook peta_shock` の出力とバイト単位で一致すること**です。
 
-- 約2,481万局面の実際の定跡で、新しい snapshot の反映から書き出しまで約2分でした（Windows の開発機、3スレッド、採掘なし。増えたのは55局面）。最初の読み込みは約3分半です。同じ機械での `makebook peta_shock` は約15分でした（2スレッド）。[記録](docs/reports/windows-20261213-checked3.md)
-- 解く部分（solver）は、やねうら王の solver を改変せずに使う **Ref** と、同じ結果を返すように書いた別実装の **Fast** を持ちます。
-- 本番用の構成は **Checked** です。Ref の結果だけを書き出し、Fast を別プロセスで走らせて全局面の結果を照合し、記録を残します。Fast に何が起きても、書き出す結果と常駐プロセスには影響しません。
-- 本番機では 2026-12-14 から、同じ実行ファイルのまま、GUI が `solver fast` を指定して、ふだんの solve を Fast で行っています。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は Checked で解いて照合します（[状態](#状態)）。Fast と Ref が同じ結果を返すことは[証明](docs/proofs/fast-ref-equivalence.md)しています。
+petad の特徴は、**高速な solver と、その solver が基準の solver と同じ結果を返すことの証明を、両方持っていること**です。
+
+- **速さ。** 解く部分（solver）の高速版 **Fast** は、本番機で、約2,482万局面の定跡を約20〜28秒で解いています（3スレッド、採掘と並行。3世代の実測）。新しい snapshot の反映から書き出しまでは、採掘と並行した2世代で、約88秒と約151秒でした。約88秒の世代は、約85万局面が変わった世代です。この時間は petad の apply・solve・write の合計で、GUI 側の検査と配布は含みません。[記録](docs/reports/windows-fast-20261214.md)
+- **同じ結果であることの証明。** Fast は、やねうら王の solver を改変せずに使う **Ref** とは別の実装です。前提を満たすどんなグラフでも、Fast と Ref が同じ結果（成否・エラー文・出力の4配列）を返すことを、[証明](docs/proofs/fast-ref-equivalence.md)しています（人が読んで確かめる形の証明で、機械検証ではありません）。証明には、やねうら王なしで実行できる[検査](test/proof_checks/README.md)を付けています。
+- **定期の照合。** **Checked** は、Ref の結果を書き出しながら、Fast を別プロセスで走らせて全局面の結果を照合し、記録を残す方式です。Fast に何が起きても、書き出す結果と常駐プロセスには影響しません。方式は、同じ実行ファイルのまま `solver` 命令で切り替えられます。本番機では、ふだんは Fast で解き、定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代を Checked で解いて照合しています（[状態](#状態)）。本番用のビルドの起動時の方式は Checked です。
+- **比較の資料。** Checked で解いた測定では、約2,481万局面の定跡で、新しい snapshot の反映から書き出しまで約2分でした（Windows の開発機、3スレッド、採掘なし。増えたのは55局面）。最初の読み込みは約3分半、同じ機械での `makebook peta_shock` は約15分でした（2スレッド）。[記録](docs/reports/windows-20261213-checked3.md)。上の Fast の数字とは、機械も、採掘の有無も、変わった局面の数も違うので、比べて速さの倍率を出すことはできません。
 
 本番は Windows（MSYS2 の clang）で動かします。Linux のビルドは試験用で、petad の動作を手元で確かめるにはこちらが手軽です。
 
@@ -246,7 +248,7 @@ scripts\validate_full.cmd --snapshot C:\input\new.ybb --previous C:\input\old.yb
 | 本番 | 2026-12-13 に本番機で認定した Checked（版 `2026.12.12-checked2`）が、本番機で稼働しています。24,812,661 局面、必須の検査 147 件すべて合格（[記録](docs/reports/windows-20261213.md)） |
 | このリポジトリのソース | 版 `2026.12.14-incremental1`。試験用の方式 [incremental](docs/incremental-solve.md)（keinoda さんの [PR #1](https://github.com/shuhei-kc/petad/pull/1)）を加えました。既定の Checked と、ほかの方式の動作は変えていません。**この版は全量検証での認定をしていません。** 本番に入れる前には、改めて全量検証で認定します |
 | 直前の認定 | 1つ前の版 `2026.12.13-checked3` は、2026-12-13 に、コミット `eac2268` を開発機で新しく clone してビルドし、全量検証で認定しました。24,812,661 局面、必須の検査 148 件すべて合格（[記録](docs/reports/windows-20261213-checked3.md)）。本番機にはまだ入れていません |
-| Fast での運用 | 2026-12-14 から、本番機ではふだんの solve を Fast で行っています。実行ファイルは認定済みの Checked（版 `2026.12.12-checked2`）のままで、GUI が `solver fast` を指定します（起動時の方式は Checked のままです）。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は Checked で解いて照合し、異常があれば Checked に固定します（解除は人が行います）。従来の[基準](docs/checked-solver.md)（§11.2）の 300 世代・14 日には届いていません。同値性の証明と、それまでの 125 世代の連続一致を根拠にしました。運用の中身と根拠は [docs/checked-solver.md](docs/checked-solver.md) の §11.1 にあります。GUI はこのリポジトリに含みません。このリポジトリの `scripts/bookminer_petad.py` は、これまでどおり Checked で解きます |
+| Fast での運用 | 2026-12-14 から、本番機ではふだんの solve を Fast で行っています。実行ファイルは認定済みの Checked（版 `2026.12.12-checked2`）のままで、GUI が `solver fast` を指定します（起動時の方式は Checked のままです）。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は Checked で解いて照合し、異常があれば Checked に固定します（解除は人が行います）。従来の[基準](docs/checked-solver.md)（§11.2）の 300 世代・14 日には届いていません。同値性の証明と、それまでの 125 世代の連続一致を根拠にしました。運用の中身と根拠は [docs/checked-solver.md](docs/checked-solver.md) の §11.1 に、切り替えの時点の記録と、その後の所要時間の実測（約2,482万局面の Fast の solve が約20〜28秒）は[記録](docs/reports/windows-fast-20261214.md)にあります。GUI はこのリポジトリに含みません。このリポジトリの `scripts/bookminer_petad.py` は、これまでどおり Checked で解きます |
 | Fast と Ref の同値性 | 前提を満たすどんなグラフでも、Fast と Ref が同じ結果（成否・エラー文・出力4配列）を返すことを証明しました（[証明](docs/proofs/fast-ref-equivalence.md)）。人が読んで確かめる形の証明で、機械検証ではありません。証明に付けた検査（`test/proof_checks/`）は、Linux（全部）と、Windows の本番と同じコンパイラ・フラグ（LTO あり。短い版）で通っています（同文書の §7.6）。証明の後に移行の基準のそれぞれがどういう役目になるかは、同文書の §9 にあります。`docs/checked-solver.md` §11.2 の基準の数字は変えていません |
 | Linux での試験 | 版 `2026.12.14-incremental1` で、小規模 E2E（その場の oracle と比較、2,268 項目）、incremental の突き合わせ（`solver_diff`、30,002 組）、結合試験（`--baseline` に1つ前の版を指定して、全群）が通ることを確かめています |
 
@@ -266,7 +268,7 @@ scripts\validate_full.cmd --snapshot C:\input\new.ybb --previous C:\input\old.yb
 | [docs/proofs/fast-ref-equivalence.md](docs/proofs/fast-ref-equivalence.md) | Fast と Ref の同値性の証明。証明が成り立つ入力の前提条件、設計時の主張の検証、実行できる検査とその結果、Fast 単独で運用してよいかの条件 |
 | [docs/INCREMENTAL_PETA_DESIGN.md](docs/INCREMENTAL_PETA_DESIGN.md) | 差分更新の設計と実装（[要件メモ](docs/INCREMENTAL_PETA.md)、[レビュー](docs/INCREMENTAL_PETA_REVIEW.md)） |
 | [docs/analysis/fable-r2-synthesis.md](docs/analysis/fable-r2-synthesis.md) | solve の手順の分析（省略できる検査の証明など。ソースのコメントが参照している） |
-| [docs/reports/](docs/reports/) | 検証記録: [2026-10-27 の試験](docs/reports/petad-tests-20261027.md)、[障害試験](docs/reports/checked-hardening-20261212.md)、[追加レビューへの対応](docs/reports/checked-review-fixes-20261212.md)、Windows での認定（[本番機、checked2](docs/reports/windows-20261213.md)、[開発機、checked3](docs/reports/windows-20261213-checked3.md)） |
+| [docs/reports/](docs/reports/) | 検証記録: [2026-10-27 の試験](docs/reports/petad-tests-20261027.md)、[障害試験](docs/reports/checked-hardening-20261212.md)、[追加レビューへの対応](docs/reports/checked-review-fixes-20261212.md)、Windows での認定（[本番機、checked2](docs/reports/windows-20261213.md)、[開発機、checked3](docs/reports/windows-20261213-checked3.md)）、[本番機の Fast での運用開始と所要時間の実測](docs/reports/windows-fast-20261214.md) |
 | [PROVENANCE.md](PROVENANCE.md) | 各ファイルの出どころ、公開版に含めなかったもの・置き換えたもの、記録に出てくるコミット ID の対応 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | やねうら王と xxHash の著作権表示とライセンス |
 

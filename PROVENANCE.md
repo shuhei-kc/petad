@@ -198,7 +198,10 @@ src/petad.cpp の著作権表示に keinoda さんを加え、README・この文
 このリポジトリに入れた後、同じ内容で短い版（`test/proof_checks/run.sh`）が通ることを Linux で確かめた。
 
 同じ日に、本番機が、同じ実行ファイルのまま solve の方式を Fast に切り替えた（docs/checked-solver.md §11.1）。これに合わせて、README、docs/checked-solver.md（§6、§10、§11、§12）、docs/fast-solver.md、
-証明の §7.6・§9.3・§9.4 を直した。Windows での検査と、切り替えの時点の記録は、開発用リポジトリの 2aced2c（docs/reports/windows-fast-20261214.md）にある。その記録は、このリポジトリには入れていない。
+証明の §7.6・§9.3・§9.4 を直した。Windows での検査と、切り替えの時点の記録は、開発用リポジトリの 2aced2c（docs/reports/windows-fast-20261214.md）にある。
+その記録を、定跡の呼び名を置き換え（book1・book2・book3）、GUI の内部の呼び名を省いたうえで、docs/reports/windows-fast-20261214.md に収めた。
+あわせて、切り替えの後に本番機で取れた所要時間の実測（Fast で解いた 2 世代。本番機のログの値）を同じ文書に足し、README の冒頭を、Fast の実測と同値性の証明を先に書く形に直した。
+この実測の 2 世代ぶんは、開発用リポジトリの 2aced2c には無い。
 変えたのは資料だけで、`src/`、`solver/upstream/`、スクリプト、起動時の既定の方式は変えていない。
 
 ## ライセンス
