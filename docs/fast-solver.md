@@ -86,10 +86,14 @@ incremental は、一部の手を前回の値の leaf に置き換えたグラ�
 
 ## 本番への入れ方
 
-petad は起動時の solve 方式をビルド時に決める（`DEFAULT_SOLVER=Ref|Fast|Checked build_dev.sh OUT.exe`）。GUI は方式を指定しない。
+petad は起動時の solve 方式をビルド時に決める（`DEFAULT_SOLVER=Ref|Fast|Checked build_dev.sh OUT.exe`）。方式は `solver` 命令でも切り替えられる。
 
 1. 本番機で全量検証（`scripts/validate_full.py`。oracle・本番 petad・候補の ref/fast/checked・apply の経路が全部一致すること）。2026-12-13 に実施し、認定した。
-2. `DEFAULT_SOLVER=Checked` で本番に入れる。2026-12-13 に認定した Checked が、本番機で稼働している。書き出しは ref の結果のままで、fast の一致は応答の `fast_check` と、世代ごとの記録（`petad_checked_log`）に残る。食い違っても失敗にはしない。
+2. `DEFAULT_SOLVER=Checked` で本番に入れる。2026-12-13 に認定した Checked が、本番機で稼働している。Checked で解いた世代は、書き出しは ref の結果のままで、fast の一致は応答の `fast_check` と、世代ごとの記録（`petad_checked_log`）に残る。食い違っても失敗にはしない。
    2026-12-12 から、fast は別プロセスで走る（fast に何が起きても ref の結果と常駐に波及しない）。仕組み・設定・入れ方・戻し方は `docs/checked-solver.md`。
-3. 定跡ごと（label ごと。例: book1・book2・book3）の各世代の記録が `docs/checked-solver.md` §11 の基準を満たしたら、`DEFAULT_SOLVER=Fast` への切り替えを検討する。自動では切り替わらない（判定は `scripts/fast_migration_report.py`、切り替えは人が別の exe を検証して配備する）。
-   同値性の証明ができた後、この基準のどれが要り、どれを下げてよいかは [同値性の証明](proofs/fast-ref-equivalence.md) の §9 に書いた。
+3. 2026-12-14 から、本番機の GUI が、ふだんの solve に `solver fast` を指定している。実行ファイルは 2 のものと同じで、起動時の方式は Checked のままである。
+   認定の全量検証は、この実行ファイルに `solver fast` を送ったときの出力も oracle と比べている。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は
+   `solver checked` で解いて照合し、異常があれば Checked に固定する。
+   切り替えの時点で、`docs/checked-solver.md` §11.2 の従来の基準（定跡ごとに 300 世代・14 日）には届いていなかった。[同値性の証明](proofs/fast-ref-equivalence.md)（§9）と、
+   それまでの照合の実績（3 つの定跡を合わせて 125 世代の連続一致）を根拠にした。運用の中身・根拠・戻し方は `docs/checked-solver.md` §11.1。
+   この判断は、グラフ全体を解く高速版についてのものである。方式 incremental には当てはまらない。

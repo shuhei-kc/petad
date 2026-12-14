@@ -7,6 +7,7 @@ petad は、将棋の定跡（やねうら王の YBB 形式）をメモリに保
 - 約2,481万局面の実際の定跡で、新しい snapshot の反映から書き出しまで約2分でした（Windows の開発機、3スレッド、採掘なし。増えたのは55局面）。最初の読み込みは約3分半です。同じ機械での `makebook peta_shock` は約15分でした（2スレッド）。[記録](docs/reports/windows-20261213-checked3.md)
 - 解く部分（solver）は、やねうら王の solver を改変せずに使う **Ref** と、同じ結果を返すように書いた別実装の **Fast** を持ちます。
 - 本番用の構成は **Checked** です。Ref の結果だけを書き出し、Fast を別プロセスで走らせて全局面の結果を照合し、記録を残します。Fast に何が起きても、書き出す結果と常駐プロセスには影響しません。
+- 本番機では 2026-12-14 から、同じ実行ファイルのまま、GUI が `solver fast` を指定して、ふだんの solve を Fast で行っています。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は Checked で解いて照合します（[状態](#状態)）。Fast と Ref が同じ結果を返すことは[証明](docs/proofs/fast-ref-equivalence.md)しています。
 
 本番は Windows（MSYS2 の clang）で動かします。Linux のビルドは試験用で、petad の動作を手元で確かめるにはこちらが手軽です。
 
@@ -58,7 +59,7 @@ printf 'load %s\nsolve\nwrite %s\nquit\n' "$WORK/a.ybb" "$WORK/out.ybb" | "$WORK
 |---|---|---|
 | Ref | やねうら王の solver による計算 | 比較の基準 |
 | Checked | Ref | Fast を子プロセスで実行し、全局面の出力4配列を照合して記録する |
-| Fast | 高速版 | 単独での性能評価。自動移行なし |
+| Fast | 高速版 | `solver fast` 命令で選ぶ（起動時の方式にするなら `DEFAULT_SOLVER=Fast`）。常駐プロセスの中で計算し、Ref との照合はしない。本番機では、ふだんの solve に使っている（[状態](#状態)） |
 | safe | Ref から、必ず成功する検査を1回省いたもの | 試験用。`solver safe` 命令でだけ選べる |
 | [incremental](docs/incremental-solve.md) | 前回の結果を一部再利用し、残りを Fast で計算 | 試験用。`solver incremental` を指定してから、同じプロセスで `apply` と `solve` を繰り返す |
 
@@ -245,8 +246,8 @@ scripts\validate_full.cmd --snapshot C:\input\new.ybb --previous C:\input\old.yb
 | 本番 | 2026-12-13 に本番機で認定した Checked（版 `2026.12.12-checked2`）が、本番機で稼働しています。24,812,661 局面、必須の検査 147 件すべて合格（[記録](docs/reports/windows-20261213.md)） |
 | このリポジトリのソース | 版 `2026.12.14-incremental1`。試験用の方式 [incremental](docs/incremental-solve.md)（keinoda さんの [PR #1](https://github.com/shuhei-kc/petad/pull/1)）を加えました。既定の Checked と、ほかの方式の動作は変えていません。**この版は全量検証での認定をしていません。** 本番に入れる前には、改めて全量検証で認定します |
 | 直前の認定 | 1つ前の版 `2026.12.13-checked3` は、2026-12-13 に、コミット `eac2268` を開発機で新しく clone してビルドし、全量検証で認定しました。24,812,661 局面、必須の検査 148 件すべて合格（[記録](docs/reports/windows-20261213-checked3.md)）。本番機にはまだ入れていません |
-| Fast 単独での運用 | 未移行。Checked の照合記録が[基準](docs/checked-solver.md)（§11）を満たすまで移行しません。自動では切り替わりません |
-| Fast と Ref の同値性 | 前提を満たすどんなグラフでも、Fast と Ref が同じ結果（成否・エラー文・出力4配列）を返すことを証明しました（[証明](docs/proofs/fast-ref-equivalence.md)）。人が読んで確かめる形の証明で、機械検証ではありません。証明に付けた検査（`test/proof_checks/`）の記録は、Linux で実行したものです。証明の後に移行の基準のそれぞれがどういう役目になるかは、同文書の §9 にあります。`docs/checked-solver.md` §11 の基準の数字は変えていません |
+| Fast での運用 | 2026-12-14 から、本番機ではふだんの solve を Fast で行っています。実行ファイルは認定済みの Checked（版 `2026.12.12-checked2`）のままで、GUI が `solver fast` を指定します（起動時の方式は Checked のままです）。定跡ごとに、前回の照合の成功から 24 時間たった後の最初の世代は Checked で解いて照合し、異常があれば Checked に固定します（解除は人が行います）。従来の[基準](docs/checked-solver.md)（§11.2）の 300 世代・14 日には届いていません。同値性の証明と、それまでの 125 世代の連続一致を根拠にしました。運用の中身と根拠は [docs/checked-solver.md](docs/checked-solver.md) の §11.1 にあります。GUI はこのリポジトリに含みません。このリポジトリの `scripts/bookminer_petad.py` は、これまでどおり Checked で解きます |
+| Fast と Ref の同値性 | 前提を満たすどんなグラフでも、Fast と Ref が同じ結果（成否・エラー文・出力4配列）を返すことを証明しました（[証明](docs/proofs/fast-ref-equivalence.md)）。人が読んで確かめる形の証明で、機械検証ではありません。証明に付けた検査（`test/proof_checks/`）は、Linux（全部）と、Windows の本番と同じコンパイラ・フラグ（LTO あり。短い版）で通っています（同文書の §7.6）。証明の後に移行の基準のそれぞれがどういう役目になるかは、同文書の §9 にあります。`docs/checked-solver.md` §11.2 の基準の数字は変えていません |
 | Linux での試験 | 版 `2026.12.14-incremental1` で、小規模 E2E（その場の oracle と比較、2,268 項目）、incremental の突き合わせ（`solver_diff`、30,002 組）、結合試験（`--baseline` に1つ前の版を指定して、全群）が通ることを確かめています |
 
 **Windows で未確認のもの**（公開版のソースでは、まだ Windows で実行していません）:
@@ -260,7 +261,7 @@ scripts\validate_full.cmd --snapshot C:\input\new.ybb --previous C:\input\old.yb
 
 | 資料 | 内容 |
 |---|---|
-| [docs/checked-solver.md](docs/checked-solver.md) | Checked の動作の保証、仕組み、設定、記録、検証と認定、配備と切り戻し、Fast 移行の判定基準、既知の限界 |
+| [docs/checked-solver.md](docs/checked-solver.md) | Checked の動作の保証、仕組み、設定、記録、検証と認定、配備と切り戻し、本番機での Fast と Checked の使い分け、Fast 移行の判定基準、既知の限界 |
 | [docs/fast-solver.md](docs/fast-solver.md) | 高速版 solver の出どころ、アルゴリズムの要点、検証 |
 | [docs/proofs/fast-ref-equivalence.md](docs/proofs/fast-ref-equivalence.md) | Fast と Ref の同値性の証明。証明が成り立つ入力の前提条件、設計時の主張の検証、実行できる検査とその結果、Fast 単独で運用してよいかの条件 |
 | [docs/INCREMENTAL_PETA_DESIGN.md](docs/INCREMENTAL_PETA_DESIGN.md) | 差分更新の設計と実装（[要件メモ](docs/INCREMENTAL_PETA.md)、[レビュー](docs/INCREMENTAL_PETA_REVIEW.md)） |

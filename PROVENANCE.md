@@ -194,7 +194,12 @@ src/petad.cpp の著作権表示に keinoda さんを加え、README・この文
 証明は人が読んで確かめる形のもので、機械検証ではない。生成 AI による独立した読み直しを 5 回受けた。誤りの指摘は無く、軽微な指摘は反映してある。人による査読の記録は無い。
 証明の対象は、`solver/upstream/peta_shock_solver.h`・`src/solve_pipeline.h`・`src/petad_fast_solver.h` の、証明の §1.1 にある SHA-256 の版である。この 3 ファイルは、本番で動いている版（2026.12.12-checked2）からこのリポジトリの現在の版まで、改行を除いて変わっていない。
 
-検査の記録（証明の §7）は、Linux で g++ 13.3.0 と clang++ 18.1.3 を使って実行したものである。このリポジトリに入れた後、同じ内容で短い版（`test/proof_checks/run.sh`）が通ることを Linux で確かめた。
+検査の記録（証明の §7）は、Linux で g++ 13.3.0 と clang++ 18.1.3 を使って実行したものと、Windows（MSYS2 MINGW64、clang++ 22.1.8。本番と同じ最適化の指定と LTO）で短い版を実行したものである。
+このリポジトリに入れた後、同じ内容で短い版（`test/proof_checks/run.sh`）が通ることを Linux で確かめた。
+
+同じ日に、本番機が、同じ実行ファイルのまま solve の方式を Fast に切り替えた（docs/checked-solver.md §11.1）。これに合わせて、README、docs/checked-solver.md（§6、§10、§11、§12）、docs/fast-solver.md、
+証明の §7.6・§9.3・§9.4 を直した。Windows での検査と、切り替えの時点の記録は、開発用リポジトリの 2aced2c（docs/reports/windows-fast-20261214.md）にある。その記録は、このリポジトリには入れていない。
+変えたのは資料だけで、`src/`、`solver/upstream/`、スクリプト、起動時の既定の方式は変えていない。
 
 ## ライセンス
 
